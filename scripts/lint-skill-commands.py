@@ -68,7 +68,6 @@ COVERAGE_FILE = "skills/multica-cli/SKILL.md"
 UNDOCUMENTED_OK = {
     "daemon": "runtime host concern, not an agent operation",
     "update": "CLI self-update, belongs in install docs",
-    "plugin": "workspace-private plugin authoring, out of scope for issue work",
     "issue reorder": "board cosmetics; no agent workflow needs it",
 }
 
@@ -81,7 +80,7 @@ HELP_FLAG_LINE = re.compile(r"^\s+(?:(-[A-Za-z]),\s+)?(--[a-z0-9-]+)(.*)$")
 # Subcommand as declared in a cobra COMMANDS block: "  name:  description".
 HELP_SUBCOMMAND = re.compile(r"^\s{2,}([a-z][a-z0-9-]*):\s")
 
-FENCED = re.compile(r"^```(\w*)\s*$")
+FENCED = re.compile(r"^```(bash-latest|\w*)\s*$")
 INLINE_CODE = re.compile(r"`([^`\n]+)`")
 
 
@@ -178,7 +177,7 @@ def declared_subcommands(help_text: str) -> set[str]:
     return found
 
 
-def extract_command_lines(text: str) -> list[tuple[int, str]]:
+def extract_command_lines(text: str, *, include_latest: bool = True) -> list[tuple[int, str]]:
     """Pull `multica ...` invocations out of fenced shell blocks and inline code."""
     lines = text.splitlines()
     out: list[tuple[int, str]] = []
@@ -191,7 +190,7 @@ def extract_command_lines(text: str) -> list[tuple[int, str]]:
             continue
 
         if fence_lang is not None:
-            if fence_lang in ("bash", "sh", "shell", ""):
+            if fence_lang in ("bash", "sh", "shell", "") or (include_latest and fence_lang == "bash-latest"):
                 candidate = raw.strip()
                 if candidate.startswith("multica "):
                     out.append((idx, candidate))
@@ -287,7 +286,7 @@ def resolve_path(tokens: list[str], top_level: set[str]) -> tuple[str, list[str]
     return None
 
 
-def check_validity(verbose: bool) -> list[str]:
+def check_validity(verbose: bool, *, include_latest: bool = True) -> list[str]:
     root_help = cli_help("")
     assert root_help is not None
     top_level = declared_subcommands(root_help)
@@ -303,7 +302,8 @@ def check_validity(verbose: bool) -> list[str]:
             errors.append(f"{rel}: listed in DOC_FILES but missing from the repo")
             continue
 
-        for lineno, line in extract_command_lines(path.read_text(encoding="utf-8")):
+        commands = extract_command_lines(path.read_text(encoding="utf-8"), include_latest=include_latest)
+        for lineno, line in commands:
             tokens = normalize(line)
             if not tokens or tokens[0] != "multica":
                 continue
@@ -410,7 +410,7 @@ def main() -> int:
         "--validity-only",
         action="store_true",
         help=(
-            "skip the coverage check. Use when linting against the declared minimum "
+            "skip coverage and bash-latest examples. Use when linting against the declared minimum "
             "CLI: 'is everything documented?' is a question about the newest CLI, and "
             "an exemption for a command that version predates is not a stale exemption."
         ),
@@ -431,7 +431,9 @@ def main() -> int:
         version = subprocess.run(["multica", "version"], capture_output=True, text=True, timeout=30).stdout.strip()
         print(f"Linting docs against: {version.splitlines()[0] if version else 'multica (unknown version)'}")
         print(f"Declared minimum:     v{MIN_CLI_VERSION}\n")
-        errors = check_declared_version(args.verbose) + check_validity(args.verbose)
+        errors = check_declared_version(args.verbose) + check_validity(
+            args.verbose, include_latest=not args.validity_only
+        )
         if args.validity_only:
             print("\n(coverage check skipped: --validity-only)")
         else:
