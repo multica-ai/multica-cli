@@ -1,8 +1,8 @@
 # Multica CLI Skill
 
-> 为 [Multica](https://github.com/multica-ai/multica) 打造 —— 一个开源的、用于运行和管理编码 agent 的可复用 skill 平台。
+> 为 [Multica](https://github.com/multica-ai/multica) 打造 —— 研发团队的 Agent 工作台（源码可用，支持自部署）。
 
-一个可移植的 skill，教任意本地编码 agent（Claude Code、Codex、Cursor 等）通过已认证的
+一个可移植的 skill，教任意本地编码 agent（Antigravity、Claude Code、Codex、Cursor 等）通过已认证的
 `multica` CLI 操作 [Multica](https://github.com/multica-ai/multica)：读取与
 triage issue、安全地回复评论、管理 metadata，以及处理 mention / status 等副作用。
 
