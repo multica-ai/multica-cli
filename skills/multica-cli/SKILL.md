@@ -134,6 +134,53 @@ multica chat --help
 multica user --help
 ```
 
+### Commands on Newer CLI Versions
+
+These examples are verified on v0.14.0. On an earlier release, check the
+specific command and flags with help before use. If they are unavailable, see
+When the CLI Cannot Do It. The write, mention, and run safeguards below also
+apply to these commands.
+
+```bash-latest
+multica issue timeline <id> --activity-only --output json
+multica issue wakeup list <id> --output json
+multica issue edit-description <id> --old-file ./old.md --new-file ./new.md
+multica issue batch update <id> --status <status> --dry-run
+multica issue delete <id> --dry-run
+multica issue rerun-task <run-id> --help
+multica inbox list --help
+multica issue-status list --help
+multica quick-action run <action> <issue-id> --dry-run
+multica view issues --help
+multica workflow list --help
+```
+
+- Use the timeline for chronological activity and comments. Check for
+  truncation warnings before drawing conclusions about earlier events.
+- For partial description edits, quote existing text that occurs exactly once
+  and keep both UTF-8 files in the working directory.
+- Preview batch updates and inspect the affected issue IDs before an authorized
+  write. Each issue is written independently. Inspect the per-issue results
+  before retrying after a partial failure. Use `--no-start` when recording
+  status or assignment without deliberately handing off work.
+- Issue deletion is permanent. Confirm the exact scope with the user after
+  previewing the selection, and keep the CLI confirmation prompt enabled.
+  Deletion also removes comments and attachments and cancels in-flight runs.
+- Rerunning a specific run starts work even after reassignment. Confirm with
+  the user first. A wakeup can start future runs, and triggering one can start
+  work immediately. Get authorization for the schedule or trigger and its target.
+- An agent task may access the runtime owner's inbox only when that owner is
+  the task's verified upstream human originator. Reading or archiving an issue
+  notification can affect all notifications for that issue.
+- The workspace status catalog is separate from an issue's current status.
+  Catalog mutations require a workspace owner or admin. Workflow changes can
+  alter status handoffs. Saved views and their personal filters act as the
+  authenticated caller, which is the runtime owner during an agent run.
+- Preview a quick action before posting. Confirm the authorized issue, comment
+  and any agent or squad mentions. Running the action posts through the normal
+  comment trigger path. Managing quick actions requires a human member, and
+  public action changes require workspace owner or admin permissions.
+
 ## Reading Comments
 
 Comment history is the most token-expensive thing you will read, and the read
