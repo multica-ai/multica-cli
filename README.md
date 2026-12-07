@@ -1,8 +1,8 @@
 # Multica CLI Skill
 
-> Built for [Multica](https://github.com/multica-ai/multica) — an open-source platform for running and managing coding agents with reusable skills.
+> Built for [Multica](https://github.com/multica-ai/multica) — the team workspace for coding agents (source-available, self-hostable).
 
-A portable skill that teaches any local coding agent — Claude Code, Codex, Cursor,
+A portable skill that teaches any local coding agent — Antigravity, Claude Code, Codex, Cursor,
 and others — how to operate [Multica](https://github.com/multica-ai/multica)
 through the authenticated `multica` CLI: read and triage issues, reply to
 comments safely, manage metadata, and handle mention/status side effects.
